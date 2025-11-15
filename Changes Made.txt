@@ -1,0 +1,3 @@
+added the auto ads snippet into all pages, except individual articles
+
+created ads.txt for verification
