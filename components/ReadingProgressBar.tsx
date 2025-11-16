@@ -1,8 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 
 const ReadingProgressBar: React.FC = () => {
-  const { scrollYProgress } = useScroll();
+  // Limit reading progress to the article content only (avoid counting sidebars, related posts, or other sections)
+  const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    // Match the `id` added to the Post page content wrapper
+    const el = document.getElementById('article-content');
+    if (el) setTargetElement(el);
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: targetElement, offset: ['start end', 'end start'] });
   
   // Use useSpring for a smoother animation
   const scaleX = useSpring(scrollYProgress, {

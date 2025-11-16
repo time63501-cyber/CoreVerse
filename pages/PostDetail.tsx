@@ -130,16 +130,21 @@ const PostDetailPage: React.FC<PostDetailPageProps> = ({ postId }) => {
           };
 
           const url = `${window.location.origin}${window.location.pathname}#/post/${fetchedPost.id}`;
+          // Use post image if available and valid, otherwise fallback to site logo for reliability
+          const ogImage = fetchedPost.imageUrl && fetchedPost.imageUrl.startsWith('http') ? fetchedPost.imageUrl : '/images/logo-share.svg';
+          
           setProp('og:title', fetchedPost.title);
           setProp('og:description', fetchedPost.excerpt);
-          setProp('og:image', fetchedPost.imageUrl);
+          setProp('og:image', ogImage);
+          setProp('og:image:width', '1200');
+          setProp('og:image:height', '630');
           setProp('og:url', url);
           setProp('og:type', 'article');
 
           setMeta('twitter:card', 'summary_large_image');
           setMeta('twitter:title', fetchedPost.title);
           setMeta('twitter:description', fetchedPost.excerpt);
-          setMeta('twitter:image', fetchedPost.imageUrl);
+          setMeta('twitter:image', ogImage);
 
           // canonical
           let linkCanonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
@@ -250,14 +255,16 @@ const PostDetailPage: React.FC<PostDetailPageProps> = ({ postId }) => {
       {/* Post Content */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <motion.div 
-            className="max-w-3xl mx-auto"
+          className="max-w-3xl mx-auto"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
         >
           {/* <TTSPlayer textToSpeak={textToSpeak.replace(/##/g, '')} /> */}
           <ShareButton title={post.title} url={shareUrl} />
-          <ContentRenderer content={post.content} />
+          <div id="article-content">
+            <ContentRenderer content={post.content} />
+          </div>
           <AuthorBio author={post.author} avatar={post.authorAvatar} />
           <Suspense fallback={<div className="flex justify-center py-8"><LoadingIcon className="w-8 h-8" /></div>}>
             <CommentsSection postId={post.id} />

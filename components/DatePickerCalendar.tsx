@@ -8,6 +8,8 @@ interface DatePickerCalendarProps {
   selectedDate: string | null;
   onDateSelect: (date: string) => void;
   onClose: () => void;
+  // When true, the calendar will open on the current month instead of the selected date's month
+  showCurrentMonthByDefault?: boolean;
 }
 
 const DatePickerCalendar: React.FC<DatePickerCalendarProps> = ({
@@ -15,10 +17,12 @@ const DatePickerCalendar: React.FC<DatePickerCalendarProps> = ({
   selectedDate,
   onDateSelect,
   onClose,
+  showCurrentMonthByDefault,
 }) => {
+  // Show the current month by default for better usability; if a date is already selected use that.
   const getInitialDate = () => {
-    if (selectedDate) return new Date(`${selectedDate}T12:00:00Z`);
-    if (availableDates.length > 0) return new Date(`${availableDates[0]}T12:00:00Z`);
+    if (!showCurrentMonthByDefault && selectedDate) return new Date(`${selectedDate}T12:00:00Z`);
+    // default to current month so the user sees the current calendar view by default
     return new Date();
   };
   

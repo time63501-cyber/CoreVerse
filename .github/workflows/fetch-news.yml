@@ -1,0 +1,27 @@
+name: Fetch Daily News
+
+on:
+  schedule:
+    - cron: '0 5 * * *' # daily at 05:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  fetch_news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install (none required but ensures node available)
+        run: |
+          node -v
+      - name: Fetch top headlines and commit file
+        env:
+          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          DATE=$(date -u +%F)
+          node scripts/fetch-news.js $DATE

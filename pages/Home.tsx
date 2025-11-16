@@ -37,6 +37,39 @@ const HomePage: React.FC = () => {
         metaDescriptionTag.setAttribute('content', "A minimalist and modern blog template focusing on high-end aesthetics, typography, and clean design for a premium reading experience.");
     }
 
+      // Open Graph / Twitter metadata for the home page (improves share preview)
+      try {
+        const setMeta = (name: string, value: string) => {
+          let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
+          if (!el) el = document.createElement('meta') as HTMLMetaElement;
+          el.setAttribute('name', name);
+          el.setAttribute('content', value);
+          if (!document.head.contains(el)) document.head.appendChild(el);
+        };
+
+        const setProp = (prop: string, value: string) => {
+          let el = document.querySelector(`meta[property="${prop}"]`) as HTMLMetaElement | null;
+          if (!el) el = document.createElement('meta') as HTMLMetaElement;
+          el.setAttribute('property', prop);
+          el.setAttribute('content', value);
+          if (!document.head.contains(el)) document.head.appendChild(el);
+        };
+
+      const url = `${window.location.origin}${window.location.pathname}`;
+      setProp('og:title', 'Coreverse — Thoughtful articles & daily news');
+      setProp('og:description', 'Short reads on AI, productivity, finance, and practical living. Curated news in brief for busy readers.');
+      setProp('og:image', '/images/logo-share.svg');
+      setProp('og:image:width', '1200');
+      setProp('og:image:height', '630');
+      setProp('og:url', url);
+        setMeta('twitter:card', 'summary_large_image');
+        setMeta('twitter:title', 'Coreverse — Thoughtful articles & daily news');
+        setMeta('twitter:description', 'Short reads on AI, productivity, finance, and practical living. Curated news in brief for busy readers.');
+        setMeta('twitter:image', '/images/logo-share.svg');
+      } catch (e) {
+        // ignore
+      }
+
     // Defer loading Google Ads library until browser is idle to avoid blocking initial render.
     const loadAds = () => {
       try {

@@ -9,28 +9,18 @@ import NewsHighlightCard from '../components/NewsHighlightCard';
 import DatePickerCalendar from '../components/DatePickerCalendar';
 import { CalendarIcon } from '../components/icons/CalendarIcon';
 
-const STORAGE_KEY = 'coreverse_read_news_items';
+// No local read-tracking for news - simple highlights and external links
 
 const NewsPage: React.FC = () => {
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
     const [newsData, setNewsData] = useState<NewsDay | null | undefined>(undefined);
     const [latestHighlight, setLatestHighlight] = useState<NewsHighlight | null | undefined>(undefined);
-    const [readItems, setReadItems] = useState<Set<string>>(new Set());
+    // no read tracking for news highlights
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
     
-    // Load read items from localStorage on initial mount
-    useEffect(() => {
-        try {
-            const storedReadItems = localStorage.getItem(STORAGE_KEY);
-            if (storedReadItems) {
-                setReadItems(new Set(JSON.parse(storedReadItems)));
-            }
-        } catch (error) {
-            console.error('Failed to load read news items from localStorage', error);
-        }
-    }, []);
+    // No read items to load or persist.
 
-    // Get the initial date from URL hash or default to the latest
+    // Get the initial date from URL hash or default to today
     useEffect(() => {
         const hash = window.location.hash;
         const dateFromHash = hash.startsWith('#/news/') ? hash.substring('#/news/'.length) : null;
@@ -38,9 +28,12 @@ const NewsPage: React.FC = () => {
         if (dateFromHash && availableNewsDates.includes(dateFromHash)) {
             setSelectedDate(dateFromHash);
         } else {
-            // Default to the first (latest) date in the list
-            if (availableNewsDates.length > 0) {
-              setSelectedDate(availableNewsDates[0]);
+            // Default to today's date if available, otherwise use the latest available
+            const todayDate = new Date().toISOString().split('T')[0];
+            if (availableNewsDates.includes(todayDate)) {
+                setSelectedDate(todayDate);
+            } else if (availableNewsDates.length > 0) {
+                setSelectedDate(availableNewsDates[0]);
             }
         }
     }, []);
@@ -86,6 +79,47 @@ const NewsPage: React.FC = () => {
         if (metaDescriptionTag) {
             metaDescriptionTag.setAttribute('content', 'Daily news highlights from the world of tech, finance, and culture.');
         }
+                // Add Open Graph / Twitter metadata for better social sharing of the News page
+                try {
+                    const setMeta = (name: string, value: string) => {
+                        let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
+                        if (!el) el = document.createElement('meta') as HTMLMetaElement;
+                        el.setAttribute('name', name);
+                        el.setAttribute('content', value);
+                        if (!document.head.contains(el)) document.head.appendChild(el);
+                    };
+
+                    const setProp = (prop: string, value: string) => {
+                        let el = document.querySelector(`meta[property="${prop}"]`) as HTMLMetaElement | null;
+                        if (!el) el = document.createElement('meta') as HTMLMetaElement;
+                        el.setAttribute('property', prop);
+                        el.setAttribute('content', value);
+                        if (!document.head.contains(el)) document.head.appendChild(el);
+                    };
+
+                    const url = `${window.location.origin}${window.location.pathname}#/news`;
+          setProp('og:title', 'Daily News - Coreverse');
+          setProp('og:description', 'Daily curated news highlights and short summaries across tech, finance, and culture. Click to read the full item on the source site.');
+          setProp('og:image', '/images/logo-share.svg');
+          setProp('og:image:width', '1200');
+          setProp('og:image:height', '630');
+          setProp('og:url', url);
+                    setMeta('twitter:card', 'summary_large_image');
+                    setMeta('twitter:title', 'Daily News - Coreverse');
+                    setMeta('twitter:description', 'Daily curated news highlights across tech, finance and culture.');
+                    setMeta('twitter:image', '/images/logo-share.svg');
+
+                    // canonical
+                    let linkCanonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+                    if (!linkCanonical) {
+                        linkCanonical = document.createElement('link');
+                        linkCanonical.setAttribute('rel', 'canonical');
+                        document.head.appendChild(linkCanonical);
+                    }
+                    linkCanonical.href = url;
+                } catch (e) {
+                    // ignore meta injection errors
+                }
     }, []);
     
     // Memoized highlights
@@ -94,18 +128,7 @@ const NewsPage: React.FC = () => {
         return newsData.highlights;
     }, [newsData]);
 
-    const handleMarkAsRead = (link: string) => {
-        setReadItems(prevReadItems => {
-            const newReadItems = new Set(prevReadItems);
-            newReadItems.add(link);
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(newReadItems)));
-            } catch (error) {
-                console.error('Failed to save read news items to localStorage', error);
-            }
-            return newReadItems;
-        });
-    };
+    // read tracking removed per user request
 
     const handleDateSelect = (date: string) => {
         setSelectedDate(date);
@@ -117,8 +140,6 @@ const NewsPage: React.FC = () => {
             {latestHighlight && (
                  <LatestNewsHighlight
                     highlight={latestHighlight}
-                    isRead={readItems.has(latestHighlight.link)}
-                    onRead={() => handleMarkAsRead(latestHighlight.link)}
                 />
             )}
             
@@ -150,6 +171,7 @@ const NewsPage: React.FC = () => {
                     <DatePickerCalendar
                         availableDates={availableNewsDates}
                         selectedDate={selectedDate}
+                        showCurrentMonthByDefault={true}
                         onDateSelect={handleDateSelect}
                         onClose={() => setIsCalendarOpen(false)}
                     />
@@ -198,8 +220,6 @@ const NewsPage: React.FC = () => {
                                         <NewsHighlightCard
                                             key={highlight.link}
                                             highlight={highlight}
-                                            isRead={readItems.has(highlight.link)}
-                                            onRead={() => handleMarkAsRead(highlight.link)}
                                         />
                                     ))}
                                 </div>
@@ -217,7 +237,6 @@ const NewsPage: React.FC = () => {
     );
 };
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2796210158614348"
-     crossorigin="anonymous"></script>
+// Note: Ads scripts are injected site-wide by a designated loader, not inline in pages.
 
 export default NewsPage;

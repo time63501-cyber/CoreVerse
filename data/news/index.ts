@@ -2,23 +2,18 @@ import type { NewsDay, NewsHighlight } from '../../types';
 
 // We list the available dates here, newest first. To add new news, create a .md file and add its name here.
 export const availableNewsDates: string[] = [
-    '2023-11-10',
-    '2023-11-11',
-    '2023-11-12',
-    '2025-11-14',
-    '2025-11-15',
     '2025-11-16',
+    '2025-11-15',
+    '2025-11-14',
+    '2023-11-12',
+    '2023-11-11',
+    '2023-11-10',
 ];
 
-const calculateReadTime = (text: string): number => {
-    const wordsPerMinute = 200;
-    const words = text.trim().split(/\s+/).length;
-    const time = Math.ceil(words / wordsPerMinute);
-    return Math.max(1, time); // Ensure a minimum of 1 minute
-};
+// No per-item read times for news highlights; we keep brief summaries only.
 
 // A simple parser for our news markdown format
-export function parseNewsMarkdown(markdown: string): NewsArticle {
+export function parseNewsMarkdown(markdown: string): NewsDay {
     const frontmatterMatch = /---\n([\s\S]*?)\n---/.exec(markdown);
     const body = markdown.replace(/---[\s\S]*?---/, '').trim();
     const meta: any = {};
@@ -48,7 +43,6 @@ export function parseNewsMarkdown(markdown: string): NewsArticle {
         highlights,
     };
 }
-};
 
 // Function to get a single day's news content by fetching and parsing markdown
 export const getNewsByDate = async (date: string): Promise<NewsDay | undefined> => {
