@@ -24,20 +24,43 @@ const HeroSlider: React.FC = () => {
     return () => clearInterval(slideInterval);
   }, [nextSlide]);
 
+  // Defer loading the large hero video until the browser is idle to avoid blocking initial paint.
+  useEffect(() => {
+    const setVideo = () => {
+      try {
+        if ((window as any).__coreverseHeroVideoSrc) return;
+        (window as any).__coreverseHeroVideoSrc = 'https://videos.pexels.com/video-files/2099442/2099442-hd_1920_1080_30fps.mp4';
+        // trigger a resize so the video element can pick up the new src if necessary
+        window.dispatchEvent(new Event('resize'));
+      } catch (e) {
+        // ignore
+      }
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(setVideo, { timeout: 2000 });
+    } else {
+      const t = setTimeout(setVideo, 2000);
+      return () => clearTimeout(t);
+    }
+  }, []);
+
   const activePost = featuredPosts[currentIndex];
 
   return (
     <div className="relative w-full h-[60vh] md:h-[75vh] overflow-hidden group">
-      {/* Video Background */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        className="absolute z-0 w-full h-full object-cover"
-        src="https://videos.pexels.com/video-files/2099442/2099442-hd_1920_1080_30fps.mp4"
-      ></video>
+      {/* Video Background (deferred) */}
+      {typeof window !== 'undefined' ? (
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+          className="absolute z-0 w-full h-full object-cover"
+          src={(window as any).__coreverseHeroVideoSrc || undefined}
+        />
+      ) : null}
       <div className="absolute inset-0 bg-black/20 z-10"></div> {/* A slight overlay on the video itself */}
 
 

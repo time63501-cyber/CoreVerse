@@ -1,13 +1,16 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { Suspense, lazy, useMemo, useEffect, useState } from 'react';
 // FIX: Import `Variants` type from framer-motion to correctly type animation variants.
 import { motion, Variants } from 'framer-motion';
-import HeroSlider from '../components/HeroSlider';
-import BlogPostCard from '../components/BlogPostCard';
-import CategoryCard from '../components/CategoryCard';
-import PurposeSection from '../components/PurposeSection';
-import MarqueeBanner from '../components/MarqueeBanner';
+// Lazy-load heavier components to reduce initial bundle size and speed up first paint.
+const HeroSlider = lazy(() => import('../components/HeroSlider'));
+const BlogPostCard = lazy(() => import('../components/BlogPostCard'));
+const CategoryCard = lazy(() => import('../components/CategoryCard'));
+const PurposeSection = lazy(() => import('../components/PurposeSection'));
+const MarqueeBanner = lazy(() => import('../components/MarqueeBanner'));
 import { posts } from '../data/articles';
 import type { PostPreview } from '../types';
+import SkeletonCard from '../components/SkeletonCard';
+import SkeletonCategory from '../components/SkeletonCategory';
 
 // FIX: Explicitly typed with `Variants` for consistency and correct type inference.
 const containerVariants: Variants = {
@@ -33,7 +36,47 @@ const HomePage: React.FC = () => {
     if (metaDescriptionTag) {
         metaDescriptionTag.setAttribute('content', "A minimalist and modern blog template focusing on high-end aesthetics, typography, and clean design for a premium reading experience.");
     }
+
+    // Defer loading Google Ads library until browser is idle to avoid blocking initial render.
+    const loadAds = () => {
+      try {
+        if ((window as any).adsbygoogle) return;
+        const s = document.createElement('script');
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2796210158614348';
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        document.body.appendChild(s);
+      } catch (e) {
+        // silent
+      }
+    };
+
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(loadAds, { timeout: 2000 });
+    } else {
+      const t = setTimeout(loadAds, 2000);
+      return () => clearTimeout(t);
+    }
   }, []);
+
+  // Track whether the user has started interacting via scrolling/touching.
+  const [userScrolled, setUserScrolled] = useState(false);
+  useEffect(() => {
+    if (userScrolled) return;
+    const markScrolled = () => {
+      setUserScrolled(true);
+    };
+
+    window.addEventListener('scroll', markScrolled, { passive: true });
+    window.addEventListener('wheel', markScrolled, { passive: true });
+    window.addEventListener('touchstart', markScrolled, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', markScrolled);
+      window.removeEventListener('wheel', markScrolled);
+      window.removeEventListener('touchstart', markScrolled);
+    };
+  }, [userScrolled]);
   // Select posts for different sections
   const popularPosts = useMemo(() => posts.filter(p => [2, 4, 6].includes(p.id)), []);
   const latestPosts = useMemo(() => posts.slice(3), []);
@@ -67,39 +110,46 @@ const HomePage: React.FC = () => {
       {/* Hero Slider Section */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
         <div className="rounded-2xl overflow-hidden shadow-2xl dark:shadow-black/20">
-          <HeroSlider />
+          <Suspense fallback={<div className="h-[60vh] md:h-[75vh] bg-stone-100 dark:bg-stone-900 animate-pulse" />}> 
+            <HeroSlider />
+          </Suspense>
         </div>
       </div>
       
       {/* Educational Purpose Banner */}
       <div className="mt-12 sm:mt-16">
-        <MarqueeBanner text="This website is completely for educational purposes" />
+        <Suspense fallback={<div className="h-10 bg-stone-100 dark:bg-stone-900 rounded-full mx-auto w-full animate-pulse"/>}>
+          <MarqueeBanner text="This website is completely for educational purposes" />
+        </Suspense>
       </div>
 
       {/* Purpose Section */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <PurposeSection />
+        <Suspense fallback={<div className="py-12"><div className="h-24 bg-stone-100 dark:bg-stone-900 rounded-xl animate-pulse"/></div>}>
+          <PurposeSection />
+        </Suspense>
       </div>
 
       {/* Popular Posts Section */}
       <motion.section 
         className="container mx-auto px-4 sm:px-6 lg:px-8"
         initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.2 }}
+        animate={userScrolled ? 'show' : 'hidden'}
         variants={containerVariants}
       >
           <motion.h2 variants={itemVariants} className="text-3xl sm:text-4xl font-bold text-center text-stone-900 dark:text-white mb-12">Popular Reads</motion.h2>
-          <motion.div 
-            className="grid gap-12 md:grid-cols-2 lg:grid-cols-3"
-            variants={containerVariants}
-          >
-            {popularPosts.map((post) => (
-              <motion.div key={post.id} variants={itemVariants}>
-                <BlogPostCard post={post} />
-              </motion.div>
-            ))}
-          </motion.div>
+          <Suspense fallback={<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{Array.from({length:3}).map((_,i)=>(<SkeletonCard key={i}/>))}</div>}>
+            <motion.div 
+              className="grid gap-12 md:grid-cols-2 lg:grid-cols-3"
+              variants={containerVariants}
+            >
+              {popularPosts.map((post) => (
+                <motion.div key={post.id} variants={itemVariants}>
+                  <BlogPostCard post={post} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </Suspense>
       </motion.section>
 
       {/* Categories Section */}
@@ -109,15 +159,16 @@ const HomePage: React.FC = () => {
           <motion.div 
             className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8"
             initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
+            animate={userScrolled ? 'show' : 'hidden'}
             variants={containerVariants}
           >
-            {categories.map((cat) => (
-              <motion.div key={cat.name} variants={itemVariants}>
-                <CategoryCard name={cat.name} imageUrl={cat.imageUrl} postCount={cat.postCount} />
-              </motion.div>
-            ))}
+            <Suspense fallback={<>{Array.from({length:6}).map((_,i)=>(<SkeletonCategory key={i}/>))}</>}>
+              {categories.map((cat) => (
+                <motion.div key={cat.name} variants={itemVariants}>
+                  <CategoryCard name={cat.name} imageUrl={cat.imageUrl} postCount={cat.postCount} />
+                </motion.div>
+              ))}
+            </Suspense>
           </motion.div>
         </div>
       </section>
@@ -126,27 +177,24 @@ const HomePage: React.FC = () => {
       <motion.section 
         className="container mx-auto px-4 sm:px-6 lg:px-8 mt-16 sm:mt-24 pb-12 sm:pb-16"
         initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.2 }}
+        animate={userScrolled ? 'show' : 'hidden'}
         variants={containerVariants}
       >
           <motion.h2 variants={itemVariants} className="text-3xl sm:text-4xl font-bold text-center text-stone-900 dark:text-white mb-12">Latest Articles</motion.h2>
-          <motion.div 
-            className="grid gap-12 md:grid-cols-2 lg:grid-cols-3"
-            variants={containerVariants}
-          >
-            {latestPosts.map((post) => (
-              <motion.div key={post.id} variants={itemVariants}>
-                <BlogPostCard post={post} />
-              </motion.div>
-            ))}
-          </motion.div>
+          <Suspense fallback={<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{Array.from({length:3}).map((_,i)=>(<SkeletonCard key={i}/>))}</div>}>
+            <motion.div 
+              className="grid gap-12 md:grid-cols-2 lg:grid-cols-3"
+              variants={containerVariants}
+            >
+              {latestPosts.map((post) => (
+                <motion.div key={post.id} variants={itemVariants}>
+                  <BlogPostCard post={post} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </Suspense>
       </motion.section>
     </div>
   );
 };
-
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2796210158614348"
-     crossorigin="anonymous"></script>
-
 export default HomePage;
