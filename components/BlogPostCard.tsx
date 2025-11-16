@@ -37,14 +37,15 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({ post }) => {
           <div className="flex-grow"></div>
           
            <div className="flex items-center text-sm mt-6 pt-4 border-t border-stone-200 dark:border-stone-700/50">
-                <img 
-                    src={post.authorAvatar} 
-                    alt={post.author} 
-                    loading="lazy"
-                    decoding="async"
-                    width={avatarSize}
-                    height={avatarSize}
-                    className="w-9 h-9 rounded-full mr-3"
+                {/* Use AuthorAvatar component (abstract image) */}
+                <img
+                  src={post.authorAvatar || '/images/avatar-abstract.svg'}
+                  alt={post.author}
+                  loading="lazy"
+                  decoding="async"
+                  width={avatarSize}
+                  height={avatarSize}
+                  className="w-9 h-9 rounded-full mr-3"
                 />
                 <div>
                     <span className="font-semibold text-stone-800 dark:text-stone-200">{post.author}</span>

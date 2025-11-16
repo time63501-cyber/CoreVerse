@@ -111,6 +111,28 @@ const PostDetailPage: React.FC<PostDetailPageProps> = ({ postId }) => {
       if (fetchedPost) {
         document.title = `${fetchedPost.title} - Coreverse`;
         if (metaDescriptionTag) metaDescriptionTag.setAttribute('content', fetchedPost.excerpt);
+        // Insert JSON-LD structured data for better indexing
+        try {
+          const ld = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": fetchedPost.title,
+            "image": [fetchedPost.imageUrl],
+            "author": { "@type": "Person", "name": fetchedPost.author },
+            "datePublished": fetchedPost.date,
+            "publisher": { "@type": "Organization", "name": "Coreverse" },
+            "description": fetchedPost.excerpt
+          };
+          let script = document.getElementById('coreverse-jsonld');
+          if (script) script.remove();
+          script = document.createElement('script');
+          script.id = 'coreverse-jsonld';
+          script.type = 'application/ld+json';
+          script.text = JSON.stringify(ld);
+          document.head.appendChild(script);
+        } catch (e) {
+          // ignore
+        }
       } else {
         document.title = 'Post Not Found - Coreverse';
         if (metaDescriptionTag) metaDescriptionTag.setAttribute('content', 'The requested post could not be found.');

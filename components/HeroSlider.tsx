@@ -91,25 +91,7 @@ const HeroSlider: React.FC = () => {
             <div className="max-w-3xl">
                 <span className="text-sm font-medium uppercase tracking-widest text-[var(--accent-color)] mb-2 block">{post.category}</span>
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4 animate-fade-in-up">{post.title}</h1>
-                <div className="flex items-center justify-center text-sm mb-6">
-                    <img 
-                        src={post.authorAvatar} 
-                        alt={post.author} 
-                        className="w-10 h-10 rounded-full mr-4 border-2 border-white/50"
-                        width="40"
-                        height="40"
-                        loading="lazy"
-                        decoding="async"
-                    />
-                    <div>
-                        <span className="font-semibold">{post.author}</span>
-                        <div className="text-stone-300">
-                            <span>{post.date}</span>
-                            <span className="mx-2">&middot;</span>
-                            <span>{post.readTime} min read</span>
-                        </div>
-                    </div>
-                </div>
+                {/* Author info removed from hero slide for a cleaner gallery look */}
                 <a href={`#/post/${activePost.id}`} className="mt-4 inline-block bg-white text-stone-900 font-bold py-3 px-8 rounded-full hover:bg-[var(--accent-color)] transition-colors duration-300 no-underline dark:bg-stone-100 dark:hover:bg-[var(--accent-color)] dark:hover:text-stone-900">
                     Read More
                 </a>

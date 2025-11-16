@@ -12,11 +12,12 @@ const Footer: React.FC = () => {
           <p className="text-sm text-stone-500 dark:text-stone-400 text-center sm:text-left order-3 sm:order-1">
             &copy; {new Date().getFullYear()} Coreverse. All rights reserved.
           </p>
-          <div className="flex items-center gap-5 text-stone-500 dark:text-stone-400 order-2">
+            <div className="flex items-center gap-5 text-stone-500 dark:text-stone-400 order-2">
               <a href="#" aria-label="Twitter" className="hover:text-stone-800 dark:hover:text-white transition-colors"><TwitterIcon/></a>
               <a href="#" aria-label="Instagram" className="hover:text-stone-800 dark:hover:text-white transition-colors"><InstagramIcon/></a>
               <a href="#" aria-label="LinkedIn" className="hover:text-stone-800 dark:hover:text-white transition-colors"><LinkedInIcon/></a>
-          </div>
+              <a href="#/privacy" className="ml-4 text-sm hover:text-stone-800 dark:hover:text-white">Privacy</a>
+            </div>
           <div className="order-1 sm:order-3">
             <AccentColorPicker />
           </div>
