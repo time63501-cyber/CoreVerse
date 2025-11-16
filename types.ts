@@ -41,7 +41,6 @@ export interface NewsHighlight {
   description: string;
   link: string;
   linkText: string;
-  readTime: number;
 }
 
 /**

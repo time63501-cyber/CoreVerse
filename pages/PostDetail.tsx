@@ -111,6 +111,47 @@ const PostDetailPage: React.FC<PostDetailPageProps> = ({ postId }) => {
       if (fetchedPost) {
         document.title = `${fetchedPost.title} - Coreverse`;
         if (metaDescriptionTag) metaDescriptionTag.setAttribute('content', fetchedPost.excerpt);
+        // Open Graph & Twitter meta tags for better social sharing previews
+        try {
+          const setMeta = (name: string, value: string) => {
+            let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
+            if (!el) el = document.createElement('meta') as HTMLMetaElement;
+            el.setAttribute('name', name);
+            el.setAttribute('content', value);
+            if (!document.head.contains(el)) document.head.appendChild(el);
+          };
+
+          const setProp = (prop: string, value: string) => {
+            let el = document.querySelector(`meta[property="${prop}"]`) as HTMLMetaElement | null;
+            if (!el) el = document.createElement('meta') as HTMLMetaElement;
+            el.setAttribute('property', prop);
+            el.setAttribute('content', value);
+            if (!document.head.contains(el)) document.head.appendChild(el);
+          };
+
+          const url = `${window.location.origin}${window.location.pathname}#/post/${fetchedPost.id}`;
+          setProp('og:title', fetchedPost.title);
+          setProp('og:description', fetchedPost.excerpt);
+          setProp('og:image', fetchedPost.imageUrl);
+          setProp('og:url', url);
+          setProp('og:type', 'article');
+
+          setMeta('twitter:card', 'summary_large_image');
+          setMeta('twitter:title', fetchedPost.title);
+          setMeta('twitter:description', fetchedPost.excerpt);
+          setMeta('twitter:image', fetchedPost.imageUrl);
+
+          // canonical
+          let linkCanonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+          if (!linkCanonical) {
+            linkCanonical = document.createElement('link');
+            linkCanonical.setAttribute('rel', 'canonical');
+            document.head.appendChild(linkCanonical);
+          }
+          linkCanonical.href = url;
+        } catch (e) {
+          // ignore errors setting meta tags
+        }
         // Insert JSON-LD structured data for better indexing
         try {
           const ld = {
