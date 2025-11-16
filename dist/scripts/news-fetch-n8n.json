@@ -1,0 +1,98 @@
+{
+  "name": "Fetch and Publish Daily News Highlights",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "news/daily",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://newsapi.org/v2/top-headlines?language=en&pageSize=100&from={{$json[\"date\"]}}&to={{$json[\"date\"]}}",
+        "responseFormat": "json",
+        "options": {}
+      },
+      "name": "Fetch NewsAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Build markdown content from top 25 articles\nconst date = items[0].json.date;\nconst articles = items[0].json.articles || [];\nconst highlights = articles.slice(0, 25).map(a => {
+  const title = (a.title || '').replace(/\n/g, ' ').trim();
+  const description = (a.description || a.content || '').replace(/\n/g, ' ').trim();
+  const url = a.url || '';\n  return `- ${title} | ${description} | ${url}`;\n}).join('\n');\nconst md = `---\ndate: '${date}'\n---\n\n${highlights}`;\nreturn [{ json: { filename: `data/news/${date}.md`, content: md } }];"
+      },
+      "name": "Build Markdown",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $json.githubOwner }}/{{ $json.githubRepo }}/contents/{{ $json.filename }}",
+        "options": {},
+        "method": "PUT",
+        "authentication": "headerAuth",
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$json.githubToken}}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "bodyParametersJson": "=JSON.stringify({ message: `Add news ${$json.filename}`, content: Buffer.from($json.content).toString('base64'), branch: $json.githubBranch || 'main' })"
+      },
+      "name": "Create File in GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Fetch NewsAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch NewsAPI": {
+      "main": [
+        [
+          {
+            "node": "Build Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Markdown": {
+      "main": [
+        [
+          {
+            "node": "Create File in GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
