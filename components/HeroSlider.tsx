@@ -6,6 +6,8 @@ const featuredPosts: PostPreview[] = posts.slice(0, 3);
 
 const HeroSlider: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState(0);
+  const [touchEnd, setTouchEnd] = useState(0);
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prevIndex) => (prevIndex + 1) % featuredPosts.length);
@@ -17,6 +19,25 @@ const HeroSlider: React.FC = () => {
 
   const goToSlide = (index: number) => {
     setCurrentIndex(index);
+  };
+
+  // Handle touch swipe events
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    setTouchEnd(e.changedTouches[0].clientX);
+    handleSwipe();
+  };
+
+  const handleSwipe = () => {
+    if (touchStart - touchEnd > 50) {
+      nextSlide();
+    }
+    if (touchStart - touchEnd < -50) {
+      prevSlide();
+    }
   };
 
   useEffect(() => {
@@ -48,7 +69,11 @@ const HeroSlider: React.FC = () => {
   const activePost = featuredPosts[currentIndex];
 
   return (
-    <div className="relative w-full h-[60vh] md:h-[75vh] overflow-hidden group">
+    <div 
+      className="relative w-full h-[60vh] md:h-[75vh] overflow-hidden group cursor-grab active:cursor-grabbing"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       {/* Video Background (deferred) */}
       {typeof window !== 'undefined' ? (
         <video

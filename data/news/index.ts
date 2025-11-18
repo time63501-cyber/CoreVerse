@@ -2,6 +2,8 @@ import type { NewsDay, NewsHighlight } from '../../types';
 
 // We list the available dates here, newest first. To add new news, create a .md file and add its name here.
 export const availableNewsDates: string[] = [
+    '2025-11-18',
+    '2025-11-17',
     '2025-11-16',
     '2025-11-15',
     '2025-11-14',
@@ -21,7 +23,9 @@ export function parseNewsMarkdown(markdown: string): NewsDay {
         const fm = frontmatterMatch[1];
         fm.split('\n').forEach((line) => {
             const [key, ...rest] = line.split(':');
-            meta[key.trim()] = rest.join(':').trim();
+            // Trim surrounding quotes from frontmatter values (handles '2025-11-16' etc.)
+            const raw = rest.join(':').trim();
+            meta[key.trim()] = raw.replace(/^['\"]|['\"]$/g, '');
         });
     }
 
@@ -64,10 +68,32 @@ export const getNewsByDate = async (date: string): Promise<NewsDay | undefined> 
 
 // A helper function to format the date string for display
 export const formatNewsDate = (dateString: string): string => {
-    const date = new Date(`${dateString}T12:00:00Z`); // Assume UTC to avoid timezone issues
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
+    if (!dateString || dateString.trim() === '') {
+        return new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+    }
+    try {
+        const date = new Date(`${dateString}T12:00:00Z`); // Assume UTC to avoid timezone issues
+        if (isNaN(date.getTime())) {
+            return new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+            });
+        }
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+    } catch (e) {
+        return new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+    }
 };

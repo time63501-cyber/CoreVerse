@@ -112,7 +112,11 @@ const HomePage: React.FC = () => {
   }, [userScrolled]);
   // Select posts for different sections
   const popularPosts = useMemo(() => posts.filter(p => [2, 4, 6].includes(p.id)), []);
-  const latestPosts = useMemo(() => posts.slice(3), []);
+  // Show only the single most recent post on the home page as the "Latest Article"
+  const latestPosts = useMemo(() => {
+    if (!posts || posts.length === 0) return [] as PostPreview[];
+    return [posts[posts.length - 1]] as PostPreview[]; // pick the last post as the newest
+  }, []);
 
   // Aggregate category data
   const categories = useMemo(() => {
@@ -156,16 +160,20 @@ const HomePage: React.FC = () => {
         </Suspense>
       </div>
 
-      {/* Purpose Section */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <Suspense fallback={<div className="py-12"><div className="h-24 bg-stone-100 dark:bg-stone-900 rounded-xl animate-pulse"/></div>}>
-          <PurposeSection />
-        </Suspense>
-      </div>
+      {/* News Teaser Section */}
+      <section className="bg-gradient-to-r from-[var(--accent-color)]/10 to-transparent dark:from-[var(--accent-color)]/5 py-12 sm:py-14 mt-8 sm:mt-12 rounded-2xl container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mb-4">Read Byte-Sized News Daily</h2>
+          <p className="text-stone-600 dark:text-stone-300 mb-6 max-w-2xl mx-auto">Stay updated with curated daily news highlights across tech, finance, and culture. Fresh perspectives every morning.</p>
+          <a href="#/news" className="inline-block bg-[var(--accent-color)] text-white font-semibold py-3 px-8 rounded-full hover:opacity-90 transition-opacity duration-300 no-underline">
+            Explore Daily News →
+          </a>
+        </div>
+      </section>
 
       {/* Popular Posts Section */}
       <motion.section 
-        className="container mx-auto px-4 sm:px-6 lg:px-8"
+        className="container mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-12"
         initial="hidden"
         animate={userScrolled ? 'show' : 'hidden'}
         variants={containerVariants}
@@ -186,7 +194,7 @@ const HomePage: React.FC = () => {
       </motion.section>
 
       {/* Categories Section */}
-      <section className="bg-stone-50 dark:bg-black/20 py-16 sm:py-20 mt-16 sm:mt-24">
+      <section className="bg-stone-50 dark:bg-black/20 py-16 sm:py-18 mt-8 sm:mt-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-center text-stone-900 dark:text-white mb-12">Explore Topics</h2>
           <motion.div 
@@ -206,9 +214,16 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
+      {/* Purpose Section (Learn Our Story) - moved after Topics */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-12">
+        <Suspense fallback={<div className="py-12"><div className="h-24 bg-stone-100 dark:bg-stone-900 rounded-xl animate-pulse"/></div>}>
+          <PurposeSection />
+        </Suspense>
+      </div>
+
       {/* Latest Posts Section */}
       <motion.section 
-        className="container mx-auto px-4 sm:px-6 lg:px-8 mt-16 sm:mt-24 pb-12 sm:pb-16"
+        className="container mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-12 pb-12 sm:pb-16"
         initial="hidden"
         animate={userScrolled ? 'show' : 'hidden'}
         variants={containerVariants}

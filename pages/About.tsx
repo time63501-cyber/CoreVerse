@@ -11,9 +11,9 @@ const AboutPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative isolate">
-      {/* Optimized background: static image with Ken Burns effect */}
-      <div className="fixed inset-0 z-[-1] overflow-hidden">
+    <div className="min-h-screen relative">
+      {/* Background with Ken Burns effect - fixed positioning */}
+      <div className="fixed inset-0 z-0 overflow-hidden -z-10">
         <img
           src="https://images.pexels.com/photos/1051075/pexels-photo-1051075.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&dpr=2"
           alt="An open journal on a wooden table, representing storytelling and reflection."
@@ -26,7 +26,7 @@ const AboutPage: React.FC = () => {
       </div>
 
       {/* Content is overlaid on top of the background in a readable container */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <motion.div 
             className="max-w-4xl mx-auto bg-[#F8F7F4]/80 dark:bg-stone-900/80 backdrop-blur-lg rounded-2xl shadow-xl p-8 sm:p-16 border border-white/50 dark:border-stone-800"
             initial={{ opacity: 0, scale: 0.95 }}
@@ -53,8 +53,4 @@ const AboutPage: React.FC = () => {
     </div>
   );
 };
-
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2796210158614348"
-     crossorigin="anonymous"></script>
-
 export default AboutPage;

@@ -206,7 +206,7 @@ const NewsPage: React.FC = () => {
                         >
                             <div className="flex justify-between items-center mb-4">
                                 <h2 className="text-2xl md:text-3xl font-bold text-stone-900 dark:text-white" style={{ fontFamily: 'Playfair Display, serif' }}>
-                                    {formatNewsDate(newsData.date)}
+                                    {formatNewsDate(newsData.date || selectedDate || availableNewsDates[0])}
                                 </h2>
                                 <ShareButton 
                                     url={`${window.location.origin}${window.location.pathname}#/news/${selectedDate}`}

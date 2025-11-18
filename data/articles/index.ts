@@ -180,7 +180,29 @@ export const posts: PostPreview[] = [
     imageUrl: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
     category: 'Stocks, Business & Economy',
     readTime: 8,
-  }
+  },
+  {
+    id: 18,
+    title: 'Small Models, Big Impact: AI on Everyday Devices',
+    author: 'Goutham',
+    authorAvatar: '/images/avatar-abstract.svg',
+    date: 'November 18, 2025',
+    excerpt: 'How smaller, efficient AI models are transforming mobile and embedded devices — for privacy, speed, and new user experiences.',
+    imageUrl: 'https://images.pexels.com/photos/3807695/pexels-photo-3807695.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    category: 'Technology & AI',
+    readTime: 10,
+  },
+  {
+    id: 19,
+    title: 'Why Regulation and AI Safety Are Becoming Non-Negotiable',
+    author: 'Goutham',
+    authorAvatar: '/images/avatar-abstract.svg',
+    date: 'November 18, 2025',
+    excerpt: 'As AI systems become more powerful and integrated into society, regulators, researchers, and industry leaders are uniting on one principle: safety and transparency must come first.',
+    imageUrl: 'https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    category: 'Technology & AI',
+    readTime: 8,
+  },
 ];
 
 const parseArticleMarkdown = (markdown: string): Post | null => {
