@@ -1,8 +1,7 @@
 import React from 'react';
 import AccentColorPicker from './AccentColorPicker';
-import { TwitterIcon } from './icons/TwitterIcon';
-import { InstagramIcon } from './icons/InstagramIcon';
-import { LinkedInIcon } from './icons/LinkedInIcon';
+// social links removed per requirement – kept only privacy link
+
 
 const Footer: React.FC = () => {
   return (
@@ -13,10 +12,7 @@ const Footer: React.FC = () => {
             &copy; {new Date().getFullYear()} Coreverse. All rights reserved.
           </p>
             <div className="flex items-center gap-5 text-stone-500 dark:text-stone-400 order-2">
-              <a href="#" aria-label="Twitter" className="hover:text-stone-800 dark:hover:text-white transition-colors"><TwitterIcon/></a>
-              <a href="#" aria-label="Instagram" className="hover:text-stone-800 dark:hover:text-white transition-colors"><InstagramIcon/></a>
-              <a href="#" aria-label="LinkedIn" className="hover:text-stone-800 dark:hover:text-white transition-colors"><LinkedInIcon/></a>
-              <a href="#/privacy" className="ml-4 text-sm hover:text-stone-800 dark:hover:text-white">Privacy</a>
+              <a href="#/privacy" className="text-sm hover:text-stone-800 dark:hover:text-white">Privacy</a>
             </div>
           <div className="order-1 sm:order-3">
             <AccentColorPicker />

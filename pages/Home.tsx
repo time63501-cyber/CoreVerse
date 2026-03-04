@@ -34,7 +34,7 @@ const HomePage: React.FC = () => {
     document.title = "Coreverse - A Space for the Curious";
     const metaDescriptionTag = document.querySelector('meta[name="description"]');
     if (metaDescriptionTag) {
-        metaDescriptionTag.setAttribute('content', "A minimalist and modern blog template focusing on high-end aesthetics, typography, and clean design for a premium reading experience.");
+        metaDescriptionTag.setAttribute('content', "Thoughtful writing on AI, productivity, personal finance, and practical living.");
     }
 
       // Open Graph / Twitter metadata for the home page (improves share preview)
@@ -153,23 +153,9 @@ const HomePage: React.FC = () => {
         </div>
       </div>
       
-      {/* Educational Purpose Banner */}
-      <div className="mt-12 sm:mt-16">
-        <Suspense fallback={<div className="h-10 bg-stone-100 dark:bg-stone-900 rounded-full mx-auto w-full animate-pulse"/>}>
-          <MarqueeBanner text="This website is completely for educational purposes" />
-        </Suspense>
-      </div>
+      {/* Banner removed for production readiness */}
 
-      {/* News Teaser Section */}
-      <section className="bg-gradient-to-r from-[var(--accent-color)]/10 to-transparent dark:from-[var(--accent-color)]/5 py-12 sm:py-14 mt-8 sm:mt-12 rounded-2xl container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mb-4">Read Byte-Sized News Daily</h2>
-          <p className="text-stone-600 dark:text-stone-300 mb-6 max-w-2xl mx-auto">Stay updated with curated daily news highlights across tech, finance, and culture. Fresh perspectives every morning.</p>
-          <a href="#/news" className="inline-block bg-[var(--accent-color)] text-white font-semibold py-3 px-8 rounded-full hover:opacity-90 transition-opacity duration-300 no-underline">
-            Explore Daily News →
-          </a>
-        </div>
-      </section>
+      {/* News section hidden while daily news page is not linked */}
 
       {/* Popular Posts Section */}
       <motion.section 

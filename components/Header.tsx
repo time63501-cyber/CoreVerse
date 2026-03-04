@@ -56,12 +56,13 @@ const Header: React.FC<HeaderProps> = ({ currentRoute }) => {
     return currentRoute.startsWith(href);
   };
     
+  // temporarily hide news and support pages from the navigation
   const navLinks = [
     { href: '#/', label: 'Home' },
     { href: '#/articles', label: 'Articles' },
-    { href: '#/news', label: 'News' },
+    // { href: '#/news', label: 'News' },
     { href: '#/about', label: 'About' },
-    { href: '#/support', label: 'Support' },
+    // { href: '#/support', label: 'Support' },
   ];
 
   // FIX: Explicitly typed with `Variants` to ensure `ease` property is correctly typed.

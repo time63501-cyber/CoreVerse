@@ -32,20 +32,15 @@ const ContactPage: React.FC = () => {
       >
         <div className="space-y-6">
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Name</h2>
-            <p className="text-xl text-stone-800 dark:text-stone-200 mt-1">Goutham</p>
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Location</h2>
-            <p className="text-xl text-stone-800 dark:text-stone-200 mt-1">Bangalore, India</p>
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Email</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-4">Get in Touch</h2>
+            <p className="text-stone-600 dark:text-stone-300 mb-4">
+              We'd love to hear your thoughts, suggestions, or feedback. Drop us a line using the form or reach out directly.
+            </p>
             <a 
-              href="mailto:avvarugoutham46@gmail.com" 
-              className="text-xl text-[var(--accent-color)] hover:underline mt-1 inline-block break-all"
+              href="mailto:contact@coreverse.com" 
+              className="inline-block bg-[var(--accent-color)] text-white font-semibold py-2 px-6 rounded-full hover:opacity-90 transition-opacity duration-300 no-underline"
             >
-              avvarugoutham46@gmail.com
+              Send Email
             </a>
           </div>
         </div>
@@ -53,8 +48,5 @@ const ContactPage: React.FC = () => {
     </div>
   );
 };
-
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2796210158614348"
-     crossorigin="anonymous"></script>
 
 export default ContactPage;

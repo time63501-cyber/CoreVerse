@@ -38,13 +38,13 @@ const AboutPage: React.FC = () => {
                 Our Story
             </h1>
             <p>
-              Welcome to <strong>Coreverse</strong>, a curated space dedicated to the pursuit of beauty, meaning, and inspiration in the everyday. We believe that life is a collection of moments, and our mission is to explore the ones that feel transcendent—the 'aetherial' quality that can be found in a perfectly designed chair, a thoughtful piece of writing, a delicious meal, or a journey to an unknown place.
+              Welcome to <strong>Coreverse</strong>, a thoughtful exploration of AI, productivity, personal finance, and practical living. We believe in the power of intentional living and making informed decisions that align with your values.
             </p>
             <p>
-              Our name is inspired by the idea of something light, airy, and celestial. It reflects our approach to content: thoughtful, elegant, and designed to elevate your perspective. We delve into a diverse range of topics, from architectural wonders and minimalist lifestyle philosophies to culinary arts and sustainable travel. Each article is crafted with care, aiming to provide not just information, but also a sense of connection and wonder.
+              Our mission is to provide short, actionable articles and curated insights that help you navigate the complexities of modern life—from understanding AI's impact on your daily work, to building sustainable financial habits, to cultivating habits that support your wellbeing.
             </p>
             <p>
-              Coreverse is more than just a blog; it's a community of curious minds and creative souls. It's for the reader who appreciates nuance, values craftsmanship, and seeks to live a more intentional life. Thank you for joining us on this journey. We hope you find something here that resonates with you.
+              Each piece is crafted with care and grounded in research, aiming to provide not just information, but practical wisdom you can apply immediately. Coreverse is for curious minds who want to make better decisions, understand emerging technologies, and live more intentionally. Thank you for visiting.
             </p>
           </div>
 
